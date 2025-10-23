@@ -1,0 +1,54 @@
+
+    :root{
+      --bg-1:#031026; --bg-2:#00243f;
+      --panel: rgba(255,255,255,0.03);
+      --muted:#9fb6d1;
+      --accent-a:#00c6ff; --accent-b:#0072ff;
+      --radius:12px; --card-pad:14px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:Inter,system-ui,Arial; background:linear-gradient(180deg,var(--bg-1),var(--bg-2)); color:#eaf6ff; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; font-size:15px; min-height:100vh;}
+    .container{max-width:1100px;margin:0 auto;padding:16px;}
+    .topbar{position:sticky;top:0;background:linear-gradient(180deg, rgba(3,16,38,0.65), rgba(0,0,0,0.35));backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,0.03);z-index:10}
+    .topbar .container{display:flex;align-items:center;gap:12px}
+    .brand{font-weight:700;font-size:18px}
+    .muted{color:var(--muted)}
+    .nav {margin-left:auto;display:flex;gap:8px;align-items:center}
+    .btn{border:0;padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:600;font-size:13px}
+    .btn-ghost{background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.04)}
+    .btn-primary{background:linear-gradient(90deg,var(--accent-a),var(--accent-b));color:#021427}
+    .btn-danger{background:transparent;color:#ffb3b3;border:1px solid rgba(255,100,100,0.08)}
+    main.app{max-width:1100px;margin:18px auto;padding:0 16px 80px}
+    section{display:none;animation:fadeIn .28s ease,both}
+    section.active{display:block}
+    h2{margin:0 0 8px 0;color:#fff}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+    .card{background:var(--panel);padding:var(--card-pad);border-radius:var(--radius);border:1px solid rgba(255,255,255,0.02);box-shadow:0 8px 28px rgba(1,8,24,0.6);display:flex;flex-direction:column;justify-content:space-between}
+    .title{font-weight:600}
+    .meta{color:var(--muted);font-size:13px}
+    .form-panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.02)}
+    label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+    input[type="text"], textarea, select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:rgba(255,255,255,0.02);color:inherit;font-size:14px;outline:none}
+    textarea{min-height:100px;resize:vertical}
+    .row{display:flex;gap:12px}
+    .col{flex:1}
+    .editor-list{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto;padding-right:6px}
+    .editor-row{display:flex;gap:8px;align-items:center}
+    .editor-row input{flex:1}
+    .tiny{font-size:13px;color:var(--muted)}
+    /* flash */
+    .flash-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+    .flash-stage{width:100%;max-width:720px;height:160px;perspective:1200px}
+    .flip-card{width:100%;height:100%;border-radius:10px;transform-style:preserve-3d;transition:transform .6s;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px}
+    .face{position:absolute;inset:0;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;padding:16px}
+    .face.back{transform:rotateY(180deg)}
+    .controls{display:flex;gap:8px;align-items:center;justify-content:center}
+    .quiz-card{max-width:720px;margin:0 auto;padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,0.02);background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01))}
+    .choice{padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);margin-bottom:8px;cursor:pointer;transition:transform .12s}
+    .choice:hover{transform:translateY(-3px)}
+    .choice.correct{background:rgba(0,198,255,0.08);border-color:rgba(0,198,255,0.2)}
+    .choice.wrong{background:rgba(255,90,90,0.05);border-color:rgba(255,90,90,0.18)}
+    .feedback{margin-top:8px;font-weight:600}
+    @media(max-width:900px){.row{flex-direction:column}}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  

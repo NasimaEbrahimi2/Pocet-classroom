@@ -1,0 +1,581 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pocket Classroom — Offline Learning Capsules</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+   
+</head>
+<body>
+  <div class="topbar">
+    <div class="container">
+      <div class="brand">🎓 Pocket Classroom</div>
+      <div class="muted">Offline learning capsules</div>
+      <div class="nav">
+        <button id="nav-library" class="btn btn-ghost">Library</button>
+        <button id="nav-author" class="btn btn-ghost">Author</button>
+        <button id="nav-learn" class="btn btn-ghost">Learn</button>
+        <button id="btn-new" class="btn btn-primary">+ New</button>
+        <button id="btn-import" class="btn btn-ghost">Import</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="app container">
+    <!-- LIBRARY -->
+    <section id="library" class="active">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <h2>Capsule Library</h2>
+        <div class="tiny muted">Manage, export/import</div>
+      </div>
+      <div id="grid" class="grid"></div>
+      <div id="empty" class="tiny muted" style="text-align:center;padding:32px;display:none">
+        <div style="font-size:36px">📦</div>
+        <div style="margin-top:8px">No capsules yet — click <strong>+ New</strong> to create one.</div>
+      </div>
+    </section>
+
+    <!-- AUTHOR -->
+    <section id="author">
+      <h2>Author — Create / Edit Capsule</h2>
+      <div class="form-panel" style="margin-top:12px">
+        <div class="row">
+          <div class="col">
+            <label for="title">Title *</label>
+            <input id="title" type="text" placeholder="Enter capsule title" />
+          </div>
+          <div class="col">
+            <label for="subject">Subject</label>
+            <input id="subject" type="text" placeholder="e.g., Biology" />
+          </div>
+          <div style="width:160px">
+            <label for="level">Level</label>
+            <select id="level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <label for="description">Description</label>
+          <textarea id="description" placeholder="Short summary..."></textarea>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap">
+        <div style="flex:1;min-width:260px">
+          <div class="form-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div><strong>Notes</strong><div class="tiny muted">One note per line</div></div>
+              <button id="btn-clear-notes" class="btn btn-ghost">Clear</button>
+            </div>
+            <textarea id="notes" style="margin-top:8px;min-height:220px" placeholder="Write notes, one per line..."></textarea>
+          </div>
+        </div>
+
+        <div style="flex:1;min-width:260px">
+          <div class="form-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div><strong>Flashcards</strong><div class="tiny muted">Front | Back</div></div>
+              <button id="btn-add-flash" class="btn btn-ghost">+ Add</button>
+            </div>
+            <div id="flash-editor" class="editor-list" style="margin-top:8px"></div>
+          </div>
+        </div>
+
+        <div style="flex:1;min-width:260px">
+          <div class="form-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div><strong>Quiz</strong><div class="tiny muted">4 choices (A–D)</div></div>
+              <button id="btn-add-quiz" class="btn btn-ghost">+ Add</button>
+            </div>
+            <div id="quiz-editor" class="editor-list" style="margin-top:8px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:12px;align-items:center">
+        <button id="btn-save" class="btn btn-primary">Save Capsule</button>
+        <button id="btn-cancel" class="btn btn-ghost">Cancel</button>
+        <div style="margin-left:auto" class="tiny muted">Auto-save draft while editing</div>
+      </div>
+    </section>
+
+    <!-- LEARN -->
+    <section id="learn">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <h2>Learn</h2>
+        <div class="tiny muted">Select capsule</div>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+          <select id="select-capsule"></select>
+          <button id="btn-export-current" class="btn btn-ghost">Export</button>
+          <button id="btn-reset-prog" class="btn btn-ghost">Reset Progress</button>
+        </div>
+      </div>
+
+      <div class="form-panel">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div>
+            <div id="learn-title" style="font-weight:700">—</div>
+            <div id="learn-meta" class="tiny muted">—</div>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:12px;align-items:center">
+            <div class="tiny muted">Best: <span id="best-score">—</span></div>
+            <div class="tiny muted">Known: <span id="known-count">0</span></div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button data-tab="notes" class="btn btn-ghost tab-btn active">Notes</button>
+          <button data-tab="flash" class="btn btn-ghost tab-btn">Flashcards</button>
+          <button data-tab="quiz" class="btn btn-ghost tab-btn">Quiz</button>
+          <div style="margin-left:auto" class="tiny muted">Shortcuts: Space = flip • / = cycle tabs</div>
+        </div>
+      </div>
+
+      <!-- Tab Contents -->
+      <div id="tab-notes" style="margin-top:12px">
+        <input id="search" type="text" placeholder="Search notes..." style="width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit" />
+        <ol id="notes-list" style="margin-top:10px;padding-left:18px"></ol>
+      </div>
+
+      <div id="tab-flash" style="margin-top:12px;display:none">
+        <div class="flash-wrap">
+          <div class="flash-stage">
+            <div id="flip" class="flip-card" tabindex="0" role="button" aria-label="Flashcard (press space to flip)">
+              <div class="face front" id="front">No flashcards</div>
+              <div class="face back" id="back"></div>
+            </div>
+          </div>
+          <div class="controls">
+            <button id="flash-prev" class="btn btn-ghost">Prev</button>
+            <button id="flash-known" class="btn btn-primary">Known</button>
+            <button id="flash-unknown" class="btn btn-ghost">Unknown</button>
+            <button id="flash-next" class="btn btn-ghost">Next</button>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:6px">
+            <div class="tiny muted">Card <span id="flash-i">0</span>/<span id="flash-total">0</span></div>
+            <div class="tiny muted">Known <span id="flash-known-count">0</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-quiz" style="margin-top:12px;display:none">
+        <div id="quiz-stage" class="quiz-card"></div>
+      </div>
+    </section>
+
+    <input type="file" id="file" accept=".json" style="display:none" />
+  </main>
+
+  <script>
+  (function(){
+    // Schema and storage keys
+    const SCHEMA = 'pocket-classroom/v1';
+    const INDEX_KEY = 'pc_capsules_index';
+    const CAPS_KEY = id => `pc_capsule_${id}`;
+    const PROG_KEY = id => `pc_progress_${id}`;
+
+    // Utility helpers
+    const $ = s => document.querySelector(s);
+    const $$ = s => Array.from(document.querySelectorAll(s));
+    const uid = () => 'pc_' + Math.random().toString(36).slice(2,9);
+    const nowISO = () => new Date().toISOString();
+    function timeAgo(iso){ if(!iso) return ''; const d=Date.now()-new Date(iso).getTime(); const s=Math.floor(d/1000); if(s<60) return s+'s'; const m=Math.floor(s/60); if(m<60) return m+'m'; const h=Math.floor(m/60); if(h<24) return h+'h'; return Math.floor(h/24)+'d'; }
+    function escapeHTML(s){ if(s==null) return ''; return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+    function debounce(fn, wait=300){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), wait); }; }
+
+    // Storage functions
+    function loadIndex(){ try { return JSON.parse(localStorage.getItem(INDEX_KEY) || '[]'); } catch(e){ return []; } }
+    function saveIndex(idx){ localStorage.setItem(INDEX_KEY, JSON.stringify(idx)); }
+    function loadCapsule(id){ try { return JSON.parse(localStorage.getItem(CAPS_KEY(id)) || 'null'); } catch(e){ return null; } }
+    function saveCapsule(id, obj){
+      localStorage.setItem(CAPS_KEY(id), JSON.stringify(obj));
+      const idx = loadIndex();
+      const entry = idx.find(x=>x.id===id);
+      const meta = { id, title: obj.title || '', subject: obj.subject || '', level: obj.level || '', updatedAt: obj.updatedAt || nowISO() };
+      if(entry) Object.assign(entry, meta); else idx.push(meta);
+      saveIndex(idx);
+    }
+    function removeCapsule(id){ localStorage.removeItem(CAPS_KEY(id)); let idx=loadIndex(); idx=idx.filter(x=>x.id!==id); saveIndex(idx); localStorage.removeItem(PROG_KEY(id)); }
+    function loadProgress(id){ try { return JSON.parse(localStorage.getItem(PROG_KEY(id)) || '{}'); } catch(e){ return {}; } }
+    function saveProgress(id,obj){ localStorage.setItem(PROG_KEY(id), JSON.stringify(obj)); }
+
+    // DOM refs
+    const refs = {
+      navLibrary: '#nav-library', navAuthor:'#nav-author', navLearn:'#nav-learn',
+      btnNew:'#btn-new', btnImport:'#btn-import',
+      sectionLibrary:'#library', sectionAuthor:'#author', sectionLearn:'#learn',
+      grid:'#grid', empty:'#empty',
+      // author
+      title:'#title', subject:'#subject', level:'#level', description:'#description', notes:'#notes',
+      flashEditor:'#flash-editor', quizEditor:'#quiz-editor', btnAddFlash:'#btn-add-flash', btnAddQuiz:'#btn-add-quiz',
+      btnSave:'#btn-save', btnCancel:'#btn-cancel', btnClearNotes:'#btn-clear-notes',
+      // learn
+      selectCapsule:'#select-capsule', btnExportCurrent:'#btn-export-current', btnResetProg:'#btn-reset-prog',
+      learnTitle:'#learn-title', learnMeta:'#learn-meta', bestScore:'#best-score', knownCount:'#known-count',
+      tabBtns:'.tab-btn', tabNotes:'#tab-notes', tabFlash:'#tab-flash', tabQuiz:'#tab-quiz',
+      search:'#search', notesList:'#notes-list',
+      flip:'#flip', front:'#front', back:'#back', flashPrev:'#flash-prev', flashNext:'#flash-next', flashKnown:'#flash-known', flashUnknown:'#flash-unknown', flashI:'#flash-i', flashTotal:'#flash-total', flashKnownCount:'#flash-known-count',
+      quizStage:'#quiz-stage',
+      file:'#file'
+    };
+
+    // State
+    let editingId = null;
+    let learningId = null;
+    let state = {
+      flashIndex:0, flashFlipped:false, knownSet:new Set(),
+      quizIndex:0, quizCorrectCount:0
+    };
+
+    // Init
+    function init(){
+      // nav
+      $(refs.navLibrary).addEventListener('click', ()=> show('library'));
+      $(refs.navAuthor).addEventListener('click', ()=> show('author'));
+      $(refs.navLearn).addEventListener('click', ()=> show('learn'));
+      $(refs.btnNew).addEventListener('click', ()=> openNew());
+      $(refs.btnImport).addEventListener('click', ()=> $(refs.file).click());
+
+      // author bindings
+      $(refs.btnAddFlash).addEventListener('click', ()=> addFlashRow('',''));
+      $(refs.btnAddQuiz).addEventListener('click', ()=> addQuizRow());
+      $(refs.btnSave).addEventListener('click', saveFromAuthor);
+      $(refs.btnCancel).addEventListener('click', ()=> show('library'));
+      $(refs.btnClearNotes).addEventListener('click', ()=> { if(confirm('Clear notes?')) $(refs.notes).value=''; });
+
+      // learn bindings
+      $(refs.selectCapsule).addEventListener('change', (e)=> { if(e.target.value) startLearn(e.target.value); });
+      $(refs.btnExportCurrent).addEventListener('click', ()=> { if(!learningId) return alert('Select capsule'); exportCapsule(learningId); });
+      $(refs.btnResetProg).addEventListener('click', ()=> { if(!learningId) return; if(confirm('Reset progress?')){ saveProgress(learningId,{bestScore:0,knownFlashcards:[]}); loadLearnCapsule(learningId); renderLibrary(); } });
+
+      // tabs
+      $$(refs.tabBtns).forEach(b=> b.addEventListener('click', ()=> activateTab(b.getAttribute('data-tab'))));
+
+      // flash interactions
+      $(refs.flip).addEventListener('click', ()=> toggleFlip());
+      $(refs.flip).addEventListener('keydown', (e)=> { if(e.key===' ') { e.preventDefault(); toggleFlip(); }});
+      $(refs.flashPrev).addEventListener('click', ()=> { state.flashIndex = Math.max(0, state.flashIndex-1); renderFlash(); });
+      $(refs.flashNext).addEventListener('click', ()=> { const c=loadCapsule(learningId); state.flashIndex = Math.min((c?.flashcards?.length||1)-1, state.flashIndex+1); renderFlash(); });
+      $(refs.flashKnown).addEventListener('click', ()=> { state.knownSet.add(state.flashIndex); persistKnown(); $(refs.flashNext).click(); });
+      $(refs.flashUnknown).addEventListener('click', ()=> { state.knownSet.delete(state.flashIndex); persistKnown(); $(refs.flashNext).click(); });
+
+      // search notes
+      $(refs.search).addEventListener('input', debounce(e=> {
+        const q = e.target.value.trim().toLowerCase();
+        Array.from($(refs.notesList).children).forEach(li => li.style.display = li.textContent.toLowerCase().includes(q) ? '' : 'none');
+      },200));
+
+      // import file
+      $(refs.file).addEventListener('change', handleImport);
+
+      // keyboard shortcuts
+      window.addEventListener('keydown', (e)=>{
+        if(e.key === ' '){
+          if(document.querySelector('#tab-flash') && document.querySelector('#tab-flash').style.display !== 'none'){
+            e.preventDefault(); toggleFlip();
+          }
+        }
+        if(e.key === '/'){ e.preventDefault(); cycleTabs(); }
+      });
+
+      // render library and ensure sample
+      if(loadIndex().length === 0) createSample();
+      renderLibrary();
+      renderSelect();
+      show('library');
+    }
+
+    // UI helpers
+    function show(name){
+      $('#library').classList.remove('active'); $('#author').classList.remove('active'); $('#learn').classList.remove('active');
+      if(name==='library') $('#library').classList.add('active');
+      if(name==='author') $('#author').classList.add('active');
+      if(name==='learn') { $('#learn').classList.add('active'); renderSelect(); }
+    }
+
+    // Library
+    function renderLibrary(){
+      const idx = loadIndex();
+      const grid = $('#grid');
+      grid.innerHTML = '';
+      if(idx.length === 0){ $('#empty').style.display = 'block'; return; } else $('#empty').style.display = 'none';
+      idx.sort((a,b)=> new Date(b.updatedAt) - new Date(a.updatedAt));
+      idx.forEach(meta=>{
+        const prog = loadProgress(meta.id) || {};
+        const best = prog.bestScore ?? '—';
+        const known = (prog.knownFlashcards || []).length || 0;
+        const card = document.createElement('div'); card.className='card';
+        card.innerHTML = `
+          <div>
+            <div class="title">${escapeHTML(meta.title)}</div>
+            <div class="meta">${escapeHTML(meta.subject || '')} • <span class="tiny">${escapeHTML(meta.level || '')}</span></div>
+            <div class="tiny muted" style="margin-top:6px">Updated ${timeAgo(meta.updatedAt)}</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px">
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-primary btn-learn">Learn</button>
+              <button class="btn btn-ghost btn-edit">Edit</button>
+              <button class="btn btn-ghost btn-export">Export</button>
+              <button class="btn btn-danger btn-delete">Delete</button>
+            </div>
+            <div style="text-align:right">
+              <div class="tiny muted">Best: <strong style="color:#9fe8ff">${best}%</strong></div>
+              <div class="tiny muted">Known: <strong>${known}</strong></div>
+            </div>
+          </div>
+        `;
+        card.querySelector('.btn-learn').onclick = ()=> startLearn(meta.id);
+        card.querySelector('.btn-edit').onclick = ()=> loadForEdit(meta.id);
+        card.querySelector('.btn-export').onclick = ()=> exportCapsule(meta.id);
+        card.querySelector('.btn-delete').onclick = ()=> { if(confirm('Delete?')) { removeCapsule(meta.id); renderLibrary(); renderSelect(); } };
+        grid.appendChild(card);
+      });
+    }
+
+    // Author
+    function openNew(){
+      editingId = null;
+      $('#title').value=''; $('#subject').value=''; $('#level').value='Beginner'; $('#description').value=''; $('#notes').value='';
+      $('#flash-editor').innerHTML=''; $('#quiz-editor').innerHTML='';
+      addFlashRow('',''); addQuizRow();
+      show('author');
+    }
+
+    function loadForEdit(id){
+      const c = loadCapsule(id);
+      if(!c) return alert('Not found');
+      editingId = id;
+      $('#title').value = c.title||''; $('#subject').value = c.subject||''; $('#level').value = c.level||'Beginner'; $('#description').value = c.description||''; $('#notes').value = (c.notes||[]).join('\n');
+      $('#flash-editor').innerHTML=''; (c.flashcards||[]).forEach(f=> addFlashRow(f.front||'', f.back||'')); if((c.flashcards||[]).length===0) addFlashRow('','');
+      $('#quiz-editor').innerHTML=''; (c.quiz||[]).forEach(q=> addQuizRow(q.question||'', q.options||['','','',''], q.answer||'', q.explanation||'')); if((c.quiz||[]).length===0) addQuizRow();
+      show('author');
+    }
+
+    function addFlashRow(front='', back=''){
+      const row = document.createElement('div'); row.className='editor-row';
+      row.innerHTML = `<input class="f-front" type="text" placeholder="Front" value="${escapeHTML(front)}" /><input class="f-back" type="text" placeholder="Back" value="${escapeHTML(back)}" /><button class="btn btn-ghost btn-remove">✕</button>`;
+      row.querySelector('.btn-remove').onclick = ()=> { if(confirm('Remove?')) row.remove(); };
+      $('#flash-editor').appendChild(row);
+    }
+
+    function addQuizRow(question='', options=['','','',''], answer='', explanation=''){
+      const row = document.createElement('div'); row.className='editor-row';
+      const opts = options.length>=4 ? options : ['','','',''];
+      row.innerHTML = `
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+          <input class="q-question" type="text" placeholder="Question" value="${escapeHTML(question)}" />
+          <div style="display:flex;gap:6px">
+            <input class="q-opt" placeholder="A" value="${escapeHTML(opts[0])}" />
+            <input class="q-opt" placeholder="B" value="${escapeHTML(opts[1])}" />
+            <input class="q-opt" placeholder="C" value="${escapeHTML(opts[2])}" />
+            <input class="q-opt" placeholder="D" value="${escapeHTML(opts[3])}" />
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <label class="tiny muted">Correct</label>
+            <select class="q-correct"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
+            <input class="q-expl" placeholder="Optional explanation" value="${escapeHTML(explanation)}" style="flex:1" />
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <button class="btn btn-ghost btn-remove-q">Remove</button>
+        </div>
+      `;
+      if(answer){
+        const optVals = Array.from(row.querySelectorAll('.q-opt')).map(i=>i.value);
+        const idx = optVals.indexOf(answer); if(idx>=0) row.querySelector('.q-correct').value = String(idx);
+      }
+      row.querySelector('.btn-remove-q').onclick = ()=> { if(confirm('Remove question?')) row.remove(); };
+      $('#quiz-editor').appendChild(row);
+    }
+
+    function buildCapsule(){
+      const title = $('#title').value.trim();
+      const notes = $('#notes').value.split('\n').map(s=>s.trim()).filter(Boolean);
+      const flashcards = Array.from($('#flash-editor').querySelectorAll('.editor-row')).map(r=>({ front: r.querySelector('.f-front').value.trim(), back: r.querySelector('.f-back').value.trim() })).filter(f=>f.front || f.back);
+      const quiz = Array.from($('#quiz-editor').querySelectorAll('.editor-row')).map(r=>{
+        const q = r.querySelector('.q-question').value.trim();
+        const opts = Array.from(r.querySelectorAll('.q-opt')).map(i=>i.value.trim());
+        const corr = parseInt(r.querySelector('.q-correct').value) || 0;
+        const expl = r.querySelector('.q-expl').value.trim();
+        if(!q) return null;
+        return { question:q, options:opts, answer: opts[corr]||'', explanation: expl };
+      }).filter(Boolean);
+      if(!title && !notes.length && !flashcards.length && !quiz.length) return null;
+      const id = editingId || uid();
+      return { id, schema: SCHEMA, title, subject: $('#subject').value.trim(), level: $('#level').value, description: $('#description').value.trim(), notes, flashcards, quiz, updatedAt: nowISO() };
+    }
+
+    function saveFromAuthor(){
+      const obj = buildCapsule();
+      if(!obj || !obj.title) return alert('Title required and at least one content (notes/flashcards/quiz).');
+      if(obj.quiz.some(q=> !q.options || q.options.length < 4)) return alert('Each quiz question needs 4 options.');
+      saveCapsule(obj.id, obj);
+      // ensure progress exists
+      const prog = loadProgress(obj.id) || {};
+      if(prog.bestScore==null) prog.bestScore = 0;
+      if(!Array.isArray(prog.knownFlashcards)) prog.knownFlashcards = [];
+      saveProgress(obj.id, prog);
+      editingId = obj.id;
+      alert('Saved');
+      renderLibrary();
+      renderSelect();
+      show('library');
+    }
+
+    // Learn
+    function renderSelect(){
+      const idx = loadIndex();
+      const sel = $('#select-capsule'); sel.innerHTML = '';
+      const p = document.createElement('option'); p.value=''; p.textContent='-- choose capsule --'; sel.appendChild(p);
+      idx.forEach(m=> { const o=document.createElement('option'); o.value=m.id; o.textContent=m.title; sel.appendChild(o); });
+      if(learningId) sel.value = learningId;
+    }
+
+    function startLearn(id){
+      learningId = id;
+      show('learn');
+      loadLearnCapsule(id);
+      renderSelect();
+    }
+
+    function loadLearnCapsule(id){
+      const c = loadCapsule(id);
+      if(!c) return alert('Not found');
+      $('#learn-title').textContent = c.title;
+      $('#learn-meta').textContent = `${c.subject || '—'} • ${c.level || '—'}`;
+      const prog = loadProgress(id) || {};
+      $('#best-score').textContent = (prog.bestScore!=null ? prog.bestScore + '%' : '—');
+      // notes
+      renderNotes(c.notes || []);
+      // flashcards
+      state.flashIndex = 0; state.flashFlipped = false; state.knownSet = new Set(prog.knownFlashcards || []);
+      renderFlash();
+      // quiz
+      state.quizIndex = 0; state.quizCorrectCount = 0;
+      $('#quiz-stage').innerHTML = '';
+    }
+
+    function renderNotes(notes){
+      const ol = $('#notes-list'); ol.innerHTML = '';
+      if(!notes || notes.length ===0) { ol.innerHTML = '<li class="tiny muted">No notes</li>'; return; }
+      notes.forEach(n=>{ const li=document.createElement('li'); li.innerHTML = escapeHTML(n); ol.appendChild(li); });
+    }
+
+    // Flash functions
+    function renderFlash(){
+      const c = loadCapsule(learningId);
+      const cards = c?.flashcards || [];
+      $('#flash-total').textContent = cards.length;
+      $('#flash-known-count').textContent = state.knownSet.size;
+      if(cards.length === 0){ $('#front').textContent='No flashcards'; $('#back').textContent=''; $('#flash-i').textContent = 0; return; }
+      if(state.flashIndex < 0) state.flashIndex = 0;
+      if(state.flashIndex >= cards.length) state.flashIndex = cards.length -1;
+      const card = cards[state.flashIndex];
+      $('#front').textContent = card.front || '(empty)'; $('#back').textContent = card.back || '(empty)';
+      $('#flash-i').textContent = state.flashIndex + 1;
+      setFlip(false);
+    }
+
+    function setFlip(v){ state.flashFlipped = !!v; $('#flip').style.transform = state.flashFlipped ? 'rotateY(180deg)' : 'none'; }
+    function toggleFlip(){ setFlip(!state.flashFlipped); }
+
+    function persistKnown(){
+      const arr = Array.from(state.knownSet).sort((a,b)=>a-b);
+      const prog = loadProgress(learningId) || {};
+      prog.knownFlashcards = arr;
+      saveProgress(learningId, prog);
+      $('#flash-known-count').textContent = arr.length;
+      renderLibrary();
+    }
+
+    // Quiz functions
+    function renderQuiz(){
+      const c = loadCapsule(learningId); const qlist = c?.quiz || [];
+      if(qlist.length === 0){ $('#quiz-stage').innerHTML = '<div class="tiny muted">No quiz questions</div>'; return; }
+      state.quizIndex = Math.max(0, Math.min(state.quizIndex, qlist.length-1));
+      const q = qlist[state.quizIndex];
+      $('#quiz-stage').innerHTML = `<div><strong>Q ${state.quizIndex+1} / ${qlist.length}</strong></div><div style="margin-top:10px">${escapeHTML(q.question)}</div><div id="choices" style="margin-top:12px"></div><div id="qfb" class="feedback"></div>`;
+      const ch = $('#choices');
+      q.options.forEach(opt => { const d = document.createElement('div'); d.className='choice'; d.textContent = opt; d.onclick = ()=> handleChoice(d,opt,q); ch.appendChild(d); });
+    }
+
+    function handleChoice(el, chosen, q){
+      Array.from($('#choices').children).forEach(c=> c.style.pointerEvents = 'none');
+      const correct = chosen === q.answer;
+      if(correct){ el.classList.add('correct'); state.quizCorrectCount++; } else { el.classList.add('wrong'); Array.from($('#choices').children).forEach(c=> { if(c.textContent === q.answer) c.classList.add('correct'); }); }
+      $('#qfb').textContent = correct ? 'Correct ✓' : `Incorrect ✕ • Correct: ${q.answer}`;
+      setTimeout(()=> {
+        const c = loadCapsule(learningId);
+        if(state.quizIndex < (c.quiz.length-1)){ state.quizIndex++; renderQuiz(); } else finishQuiz();
+      }, 900);
+    }
+
+    function finishQuiz(){
+      const c = loadCapsule(learningId); const total = (c.quiz||[]).length || 1;
+      const pct = Math.round((state.quizCorrectCount/total)*100);
+      const prog = loadProgress(learningId) || {}; const prev = prog.bestScore || 0;
+      if(pct > prev) prog.bestScore = pct;
+      saveProgress(learningId, prog);
+      $('#quiz-stage').innerHTML = `<div class="center"><h3>Your score: ${pct}%</h3><div class="tiny muted">Previous best: ${prev}%</div></div>`;
+      $('#best-score').textContent = prog.bestScore + '%';
+      state.quizCorrectCount = 0; state.quizIndex = 0;
+      renderLibrary();
+    }
+
+    // Tabs
+    function activateTab(name){
+      $$('.tab-btn').forEach(b=> b.classList.toggle('active', b.getAttribute('data-tab')===name));
+      $('#tab-notes').style.display = name==='notes' ? '' : 'none';
+      $('#tab-flash').style.display = name==='flash' ? '' : 'none';
+      $('#tab-quiz').style.display = name==='quiz' ? '' : 'none';
+      if(name==='flash') renderFlash();
+      if(name==='quiz') renderQuiz();
+    }
+
+    function cycleTabs(){
+      const order=['notes','flash','quiz']; const idx = $$('.tab-btn').findIndex(b=> b.classList.contains('active')); const next=(idx+1)%order.length; activateTab(order[next]);
+    }
+
+    // Export / import
+    function exportCapsule(id){
+      const c = loadCapsule(id);
+      if(!c) return alert('Not found');
+      const out = { schema: SCHEMA, capsule: c };
+      const blob = new Blob([JSON.stringify(out,null,2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (c.title||'capsule') + '.json'; a.click();
+    }
+
+    function handleImport(e){
+      const f = e.target.files[0]; if(!f) return;
+      const reader = new FileReader();
+      reader.onload = ()=> {
+        try {
+          const data = JSON.parse(reader.result);
+          if(data.schema !== SCHEMA || !data.capsule || !data.capsule.title) return alert('Invalid file/schema');
+          const newid = uid();
+          const cap = Object.assign({}, data.capsule, { id: newid, updatedAt: nowISO() });
+          saveCapsule(newid, cap);
+          saveProgress(newid, { bestScore:0, knownFlashcards:[] });
+          alert('Imported');
+          renderLibrary(); renderSelect();
+        } catch(err){ alert('Invalid JSON'); }
+      };
+      reader.readAsText(f);
+      e.target.value = '';
+    }
+
+    // helpers
+    function renderSelect(){ const sel = $('#select-capsule'); sel.innerHTML=''; const idx = loadIndex(); const p=document.createElement('option'); p.value=''; p.textContent='-- choose capsule --'; sel.appendChild(p); idx.forEach(m=>{ const o=document.createElement('option'); o.value=m.id; o.textContent=m.title; sel.appendChild(o); }); if(learningId) sel.value = learningId; }
+    function createSample(){ const id = uid(); const sample = { id, schema: SCHEMA, title:'Sample: Web Basics', subject:'Web', level:'Beginner', description:'Demo', notes:['HTML structures content','CSS styles','JavaScript interactivity'], flashcards:[{front:'HTML?',back:'HyperText Markup Language'},{front:'CSS?',back:'Styling'},{front:'JS?',back:'JavaScript'}], quiz:[{question:'Which tag is paragraph?',options:['<div>','<p>','<span>','<section>'],answer:'<p>'},{question:'CSS for text color?',options:['background','font-size','color','margin'],answer:'color'},{question:'Array method?',options:['push','bold','float','margin'],answer:'push'}], updatedAt: nowISO() }; saveCapsule(id,sample); saveProgress(id,{bestScore:0,knownFlashcards:[]}); }
+    function startLearnFromLibrary(id){ startLearn(id); }
+
+    // initial start
+    init();
+  })();
+
+  </script>
+  // creat by Nasima Ebrahimi 10/21/2025   10:37pm
+</body>
+</html>
